@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { newAverageCost } from "../../src/calculations/dca.js";
-import { dcaSchema } from "../../src/schemas/position.js";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { parseBody } from "../lib/validation.js";
+import { newAverageCost } from "../../../src/calculations/dca.js";
+import { dcaSchema } from "../../../src/schemas/position.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { parseBody } from "../../../api/lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {

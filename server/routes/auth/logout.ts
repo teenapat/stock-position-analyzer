@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { clearSessionCookie, getBaseUrl, isAuthEnabled } from "../lib/auth.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { clearSessionCookie, getBaseUrl, isAuthEnabled } from "../../../api/lib/auth.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {

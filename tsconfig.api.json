@@ -14,5 +14,12 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["api", "src/calculations", "src/schemas", "src/types", "src/lib/decimal.ts"]
+  "include": [
+    "api",
+    "server/routes",
+    "src/calculations",
+    "src/schemas",
+    "src/types",
+    "src/lib/decimal.ts"
+  ]
 }

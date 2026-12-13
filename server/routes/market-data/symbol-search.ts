@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { searchSymbols } from "../lib/market-provider.js";
-import { parseQuery } from "../lib/validation.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { searchSymbols } from "../../../api/lib/market-provider.js";
+import { parseQuery } from "../../../api/lib/validation.js";
 
 const querySchema = z.object({
   q: z.string().trim().min(1).max(40),

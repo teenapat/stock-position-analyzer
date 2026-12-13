@@ -74,7 +74,7 @@ Market/FX responses still use in-memory cache (`CACHE_TTL_*`). MongoDB `marketDa
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET` (16+ random chars)
    - `AUTH_BASE_URL=https://<your-project>.vercel.app`
    - `AUTH_ALLOWED_EMAILS=your@gmail.com` (recommended)
-4. Deploy. API routes are under `/api/*`; the SPA is served from `dist`.
+4. Deploy. API routes are under `/api/*` (single `api/gateway.ts` on Vercel Hobby — 12-function limit); the SPA is served from `dist`.
 5. **Project Settings → Build & Development** (must match `vercel.json` or leave blank to inherit from repo):
    - **Framework Preset:** `Other` (not “Vite only”) — avoids deploys that ship `/api` lambdas but skip `dist`
    - **Build Command:** empty, or `npm run build`

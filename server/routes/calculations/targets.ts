@@ -1,13 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { computeTargetScenario } from "../../src/calculations/targets.js";
+import { computeTargetScenario } from "../../../src/calculations/targets.js";
 import {
   positionInputSchema,
   targetCalcSchema,
   targetsBulkSchema,
-} from "../../src/schemas/position.js";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { parseBody } from "../lib/validation.js";
+} from "../../../src/schemas/position.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { parseBody } from "../../../api/lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {

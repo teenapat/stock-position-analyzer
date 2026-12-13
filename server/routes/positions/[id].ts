@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { savePositionSchema } from "../../src/schemas/position.js";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { requirePortfolioUser } from "../lib/auth.js";
-import { withApiHandler } from "../lib/handler.js";
-import { getDb, toObjectId } from "../lib/mongodb.js";
-import { positionOwnerFilter, withUserId } from "../lib/position-scope.js";
-import { parseBody } from "../lib/validation.js";
+import { savePositionSchema } from "../../../src/schemas/position.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { requirePortfolioUser } from "../../../api/lib/auth.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { getDb, toObjectId } from "../../../api/lib/mongodb.js";
+import { positionOwnerFilter, withUserId } from "../../../api/lib/position-scope.js";
+import { parseBody } from "../../../api/lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   const user = await requirePortfolioUser(req, res);

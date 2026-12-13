@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { quoteQuerySchema } from "../../src/schemas/market.js";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { fetchStockQuote } from "../lib/market-provider.js";
-import { getDb, isMongoConfigured } from "../lib/mongodb.js";
-import { persistMarketDataSnapshot } from "../lib/snapshot-persist.js";
-import { parseQuery } from "../lib/validation.js";
+import { quoteQuerySchema } from "../../../src/schemas/market.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { fetchStockQuote } from "../../../api/lib/market-provider.js";
+import { getDb, isMongoConfigured } from "../../../api/lib/mongodb.js";
+import { persistMarketDataSnapshot } from "../../../api/lib/snapshot-persist.js";
+import { parseQuery } from "../../../api/lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {

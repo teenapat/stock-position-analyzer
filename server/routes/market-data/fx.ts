@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { fetchUsdThbRate } from "../lib/market-provider.js";
-import { getDb, isMongoConfigured } from "../lib/mongodb.js";
-import { persistExchangeRateSnapshot } from "../lib/snapshot-persist.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { fetchUsdThbRate } from "../../../api/lib/market-provider.js";
+import { getDb, isMongoConfigured } from "../../../api/lib/mongodb.js";
+import { persistExchangeRateSnapshot } from "../../../api/lib/snapshot-persist.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {

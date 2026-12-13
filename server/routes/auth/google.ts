@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { apiError } from "../../src/types/api.js";
-import { getBaseUrl, isAuthEnabled, redirect } from "../lib/auth.js";
-import { applyRateLimit } from "../lib/security.js";
+import { apiError } from "../../../src/types/api.js";
+import { getBaseUrl, isAuthEnabled, redirect } from "../../../api/lib/auth.js";
+import { applyRateLimit } from "../../../api/lib/security.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {

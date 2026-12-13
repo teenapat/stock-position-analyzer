@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { apiError } from "../../src/types/api.js";
+import { apiError } from "../../../src/types/api.js";
 import {
   emailAllowed,
   getBaseUrl,
@@ -7,8 +7,8 @@ import {
   redirect,
   setSessionCookie,
   signSession,
-} from "../lib/auth.js";
-import { applyRateLimit } from "../lib/security.js";
+} from "../../../api/lib/auth.js";
+import { applyRateLimit } from "../../../api/lib/security.js";
 
 type GoogleTokenResponse = {
   access_token?: string;

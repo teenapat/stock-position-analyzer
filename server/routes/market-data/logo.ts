@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { quoteQuerySchema } from "../../src/schemas/market.js";
-import { apiError, apiSuccess } from "../../src/types/api.js";
-import { withApiHandler } from "../lib/handler.js";
-import { fetchSymbolLogo } from "../lib/market-provider.js";
-import { parseQuery } from "../lib/validation.js";
+import { quoteQuerySchema } from "../../../src/schemas/market.js";
+import { apiError, apiSuccess } from "../../../src/types/api.js";
+import { withApiHandler } from "../../../api/lib/handler.js";
+import { fetchSymbolLogo } from "../../../api/lib/market-provider.js";
+import { parseQuery } from "../../../api/lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {

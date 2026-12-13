@@ -19,6 +19,7 @@
     "../src/calculations/**/*.ts",
     "../src/schemas/**/*.ts",
     "../src/types/**/*.ts",
-    "../src/lib/decimal.ts"
+    "../src/lib/decimal.ts",
+    "../server/routes/**/*.ts"
   ]
 }

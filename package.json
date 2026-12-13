@@ -8,7 +8,6 @@
     "dev:api": "tsx --tsconfig tsconfig.api.json scripts/local-api-server.ts",
     "dev:api:vercel": "vercel dev --listen 3000",
     "build": "tsc -b && vite build",
-    "vercel-build": "npm run build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

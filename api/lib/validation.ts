@@ -1,8 +1,8 @@
-import type { ZodSchema } from "zod";
+import type { ZodType } from "zod";
 import type { VercelRequest } from "@vercel/node";
 
-export function parseQuery<T>(
-  schema: ZodSchema<T>,
+export function parseQuery<S extends ZodType>(
+  schema: S,
   query: VercelRequest["query"],
 ) {
   const flat: Record<string, string | undefined> = {};
@@ -12,7 +12,8 @@ export function parseQuery<T>(
   return schema.safeParse(flat);
 }
 
-export function parseBody<T>(schema: ZodSchema<T>, body: unknown) {
+/** Infer Zod *output* types after success (required for Vercel / strict API builds). */
+export function parseBody<S extends ZodType>(schema: S, body: unknown) {
   return schema.safeParse(body);
 }
 

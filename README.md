@@ -75,6 +75,13 @@ Market/FX responses still use in-memory cache (`CACHE_TTL_*`). MongoDB `marketDa
    - `AUTH_BASE_URL=https://<your-project>.vercel.app`
    - `AUTH_ALLOWED_EMAILS=your@gmail.com` (recommended)
 4. Deploy. API routes are under `/api/*`; the SPA is served from `dist`.
+5. **Project Settings → Build:** Framework **Vite**, Build Command `npm run build`, Output Directory **`dist`**, Root Directory **`.`** (repo root).
+
+### Troubleshooting 404 on production
+
+- Open `https://<your-app>.vercel.app/index.html` — if this works but `/` does not, redeploy after updating `vercel.json` rewrites (SPA fallback → `/index.html`).
+- In the deployment **Resources** tab, confirm static files (not only Serverless Functions).
+- Root `/` must not rewrite `/api/*` or `/assets/*` — see `vercel.json`.
 
 ### Google OAuth (portfolio only)
 

@@ -1,6 +1,5 @@
-import { d, toNumber } from "@/lib/decimal";
-import { roiPercent } from "@/calculations/position";
-import { totalCost } from "@/calculations/position";
+import { d, toNumber } from "../lib/decimal.js";
+import { roiPercent, totalCost } from "./position.js";
 
 export const PRESET_WHAT_IF_PERCENTS = [
   -50, -30, -20, -10, 0, 10, 20, 30, 50,

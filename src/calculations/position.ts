@@ -1,4 +1,4 @@
-import { d, toNumber } from "@/lib/decimal";
+import { d, toNumber } from "../lib/decimal.js";
 
 export function totalCost(averageCost: number, shares: number) {
   return toNumber(d(averageCost).mul(shares));

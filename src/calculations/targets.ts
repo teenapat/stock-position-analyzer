@@ -1,4 +1,4 @@
-import { d, toNumber } from "@/lib/decimal";
+import { d, toNumber } from "../lib/decimal.js";
 
 export function targetPrice(averageCost: number, profitTargetPercent: number) {
   return toNumber(

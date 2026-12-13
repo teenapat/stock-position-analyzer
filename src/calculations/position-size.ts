@@ -1,4 +1,4 @@
-import { d, toNumber } from "@/lib/decimal";
+import { d, toNumber } from "../lib/decimal.js";
 
 export function riskBudget(investmentCapital: number, riskPercent: number) {
   return toNumber(d(investmentCapital).mul(d(riskPercent).div(100)));

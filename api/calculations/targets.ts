@@ -22,7 +22,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(400).json(apiError("VALIDATION", "Invalid request"));
       return;
     }
-    const scenarios = parsed.data.profitTargetPercents.map((pct) =>
+    const scenarios = parsed.data.profitTargetPercents.map((pct: number) =>
       computeTargetScenario({ ...parsed.data, profitTargetPercent: pct }),
     );
     res.status(200).json(apiSuccess({ scenarios }));

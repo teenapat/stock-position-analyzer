@@ -1,4 +1,4 @@
-import { d, toNumber } from "@/lib/decimal";
+import { d, toNumber } from "../lib/decimal.js";
 
 export function drawdownPercent(peakPrice: number, currentPrice: number) {
   if (peakPrice === 0) return 0;

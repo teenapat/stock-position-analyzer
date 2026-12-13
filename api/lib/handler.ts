@@ -21,7 +21,10 @@ export function withApiHandler(
 
       res.setHeader("X-Content-Type-Options", "nosniff");
       await handler(req, res);
-    } catch {
+    } catch (err) {
+      if (process.env.NODE_ENV !== "production") {
+        console.error("[api]", err);
+      }
       res.status(500).json(apiError("INTERNAL", "An unexpected error occurred"));
     }
   };

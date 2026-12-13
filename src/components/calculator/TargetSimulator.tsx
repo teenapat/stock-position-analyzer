@@ -1,14 +1,14 @@
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Target } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   PRESET_TARGET_PERCENTS,
   computeTargetScenario,
 } from "@/calculations/targets";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatPercent, formatThb, formatUsd, pnlClass } from "@/lib/utils";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { cn, formatPercent, formatThb, formatUsd, pnlClass, softSection } from "@/lib/utils";
 
 type TargetSimulatorProps = {
   averageCost: number;
@@ -43,63 +43,78 @@ export function TargetSimulator(props: TargetSimulatorProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Target Price Simulator</CardTitle>
-        <CardDescription>
-          Target price from your average cost; upside from current market price.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex max-w-xs flex-col gap-2">
-          <Label htmlFor="custom-target">Custom profit target (%)</Label>
-          <Input
-            id="custom-target"
-            type="number"
-            value={customPct}
-            onChange={(e) => setCustomPct(e.target.value)}
-          />
-        </div>
-        <div className="space-y-3">
-          {scenarios.map((s) => (
-            <div
-              key={s.profitTargetPercent}
-              className="flex flex-col gap-2 rounded-md border border-border/80 bg-secondary/30 p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="space-y-1 text-sm">
-                <div className="text-muted-foreground">
-                  Profit Target:{" "}
-                  <span className="font-medium text-foreground">{s.profitTargetPercent}%</span>
-                </div>
-                <div className="text-lg font-semibold">
-                  Target Price:{" "}
-                  <span className="text-primary">{formatUsd(s.targetPrice, 4)}</span>
+    <section className={softSection}>
+      <SectionHeading
+        title="Profit targets"
+        description="Target from cost · upside from current quote."
+        action={
+          <div className="flex w-full max-w-[10rem] flex-col gap-1.5 sm:w-auto">
+            <Label htmlFor="custom-target" className="text-muted-foreground">
+              Custom %
+            </Label>
+            <Input
+              id="custom-target"
+              type="number"
+              value={customPct}
+              onChange={(e) => setCustomPct(e.target.value)}
+            />
+          </div>
+        }
+      />
+      <div className="mt-4 border-t border-border sm:grid sm:grid-cols-2 sm:divide-x sm:divide-border">
+          {scenarios.map((s) => {
+            const highlight = s.profitTargetPercent === 10;
+            return (
+              <div
+                key={s.profitTargetPercent}
+                className={cn(
+                  "group flex flex-col gap-3 border-b border-border py-4 sm:border-b-0 sm:px-4 sm:py-4 sm:first:pl-0",
+                  highlight && "bg-primary/5",
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <Target className="h-3.5 w-3.5" />
+                    {s.profitTargetPercent}% target
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 opacity-70 group-hover:opacity-100"
+                    onClick={() => copyLine(s)}
+                  >
+                    {copied === String(s.profitTargetPercent) ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </Button>
                 </div>
                 <div>
-                  Required Upside:{" "}
-                  <span className={pnlClass(s.requiredUpsidePercent)}>
-                    {formatPercent(s.requiredUpsidePercent)}
-                  </span>
+                  <p className="text-xs text-muted-foreground">Target price</p>
+                  <p className="text-2xl font-bold tabular-nums text-primary">
+                    {formatUsd(s.targetPrice, 4)}
+                  </p>
                 </div>
-                <div>
-                  Profit:{" "}
-                  <span className={pnlClass(s.profitUsd)}>
-                    {formatUsd(s.profitUsd)} ({formatThb(s.profitThb)})
-                  </span>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <p className="text-[12px] uppercase text-muted-foreground">Upside</p>
+                    <p className={cn("font-semibold tabular-nums", pnlClass(s.requiredUpsidePercent))}>
+                      {formatPercent(s.requiredUpsidePercent)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[12px] uppercase text-muted-foreground">Profit</p>
+                    <p className={cn("font-semibold tabular-nums", pnlClass(s.profitUsd))}>
+                      {formatUsd(s.profitUsd)}
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">{formatThb(s.profitThb)}</p>
+                  </div>
                 </div>
               </div>
-              <Button variant="outline" size="sm" onClick={() => copyLine(s)}>
-                {copied === String(s.profitTargetPercent) ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-                Copy
-              </Button>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+            );
+          })}
+      </div>
+    </section>
   );
 }

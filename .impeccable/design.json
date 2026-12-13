@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T10:05:00.000Z",
+  "title": "Design System: Stock Position Analyzer",
+  "extensions": {
+    "colorMeta": {
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "hsl(211 90% 55%)",
+        "tonalRamp": ["#0a1628", "#0f2744", "#153862", "#1c4a80", "#2589f4", "#5aa8f7", "#8ec5fa", "#e8f2fe"]
+      },
+      "profit-green": {
+        "role": "semantic",
+        "displayName": "Profit Green",
+        "canonical": "hsl(152 55% 42%)",
+        "tonalRamp": ["#071810", "#0c2a1a", "#123d25", "#185130", "#30a66f", "#5cb88a", "#8dccb0", "#e6f5ed"]
+      },
+      "loss-coral": {
+        "role": "semantic",
+        "displayName": "Loss Coral",
+        "canonical": "hsl(4 78% 64%)",
+        "tonalRamp": ["#1a0a08", "#2f1210", "#451a16", "#5c221c", "#eb655c", "#f08a84", "#f5b0ab", "#fdecea"]
+      },
+      "panel-bg": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "hsl(220 18% 10%)",
+        "tonalRamp": ["#0e1115", "#12161c", "#15181e", "#1a1f27", "#272c34", "#3d4450", "#8792a1", "#f3f5f7"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero quote price on dashboard." },
+      "headline": { "displayName": "Headline", "purpose": "Page h1 and mobile app bar title." },
+      "title": { "displayName": "Title", "purpose": "Section h2 headings." },
+      "body": { "displayName": "Body", "purpose": "Default UI copy and table text." },
+      "label": { "displayName": "Label", "purpose": "KPI captions and table headers, 12px minimum." }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "spin-reduced",
+        "value": "animation disabled under prefers-reduced-motion for .animate-spin",
+        "purpose": "Refresh loader respects user motion preference."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Mobile refresh and secondary actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\"><span class=\"ds-btn-label\">Refresh</span></button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; border: none; background: hsl(220 14% 14%); color: #f3f5f7; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; } .ds-btn-secondary:hover { background: hsl(220 14% 18%); } .ds-btn-secondary:focus-visible { outline: 2px solid #2589f4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chip Live",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Labeled market feed state.",
+      "html": "<span class=\"ds-chip ds-chip-live\">Live</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid; padding: 2px 10px; font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; } .ds-chip-live { border-color: rgba(48, 166, 111, 0.3); background: rgba(48, 166, 111, 0.1); color: #30a66f; }"
+    },
+    {
+      "name": "Surface Panel",
+      "kind": "card",
+      "refersTo": "panel-surface",
+      "description": "Default section container.",
+      "html": "<section class=\"ds-panel\"><p class=\"ds-panel-title\">Overview</p><p class=\"ds-panel-body\">Panel content.</p></section>",
+      "css": ".ds-panel { border-radius: 8px; border: 1px solid #272c34; background: #15181e; color: #f3f5f7; padding: 16px; font-family: Inter, system-ui, sans-serif; } .ds-panel-title { font-size: 18px; font-weight: 600; margin: 0 0 8px; } .ds-panel-body { font-size: 14px; line-height: 1.625; color: #8792a1; margin: 0; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "panel-surface",
+      "description": "Position and override fields.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"NVDA\" />",
+      "css": ".ds-input { width: 100%; height: 40px; border-radius: 8px; border: 1px solid #272c34; background: hsl(220 14% 14%); color: #f3f5f7; padding: 0 12px; font-family: Inter, system-ui, sans-serif; font-size: 14px; } .ds-input:focus-visible { outline: 2px solid #2589f4; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Terminal",
+    "overview": "The interface behaves like a focused Bloomberg-sidecar for one position: flat panels, restrained blue for actions, and semantic green/red only on numbers that are actually P/L. There is no hero marketing band, no glassmorphism orbs, and no left accent bars that read as navigation chrome.",
+    "keyCharacteristics": [
+      "Dark canvas with 1px border-separated panels (surface-panel)",
+      "Inter + tabular numerals for all money fields",
+      "Status communicated with words inside chips",
+      "Mobile sticky app bar; tables become card lists below md"
+    ],
+    "rules": [
+      {
+        "name": "The P/L Only Rule",
+        "body": "Green and red tokens appear on signed metrics, chips for offline state, and explicit error copy—never on static chrome or section titles.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Blue is for actions and focus; do not use it for large decorative backgrounds except subtle highlight fills on selected rows.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use surface-panel once per section; separate inner content with borders or spacing, not stacked Cards.",
+      "Do keep financial figures in tabular-nums and disclose THB as reference FX.",
+      "Do honor prefers-reduced-motion for spinning refresh indicators.",
+      "Do show a visible h1 on all breakpoints."
+    ],
+    "donts": [
+      "Don't use border-l-[3px] side accents on hero or target cards.",
+      "Don't use gradient text, decorative blur orbs, or marketing-style hero bands.",
+      "Don't rely on color alone for market status—always pair with chip text.",
+      "Don't load display fonts from third-party CDNs in production; Inter is bundled locally."
+    ]
+  }
+}

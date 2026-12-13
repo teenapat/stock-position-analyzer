@@ -1,9 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, Trash2 } from "lucide-react";
+import { StockLogo } from "@/components/position/StockLogo";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { createPosition, deletePosition, listPositions } from "@/services/api-client";
-import { formatUsd } from "@/lib/utils";
+import { createPosition, deletePosition } from "@/services/api-client";
+import { usePositions } from "@/hooks/use-positions";
+import { PortfolioSignInHint } from "@/components/auth/PortfolioAuthGate";
+import { useAuth } from "@/hooks/use-auth";
+import { formatUsd, softSection } from "@/lib/utils";
 
 type PortfolioPanelProps = {
   symbol: string;
@@ -14,11 +17,8 @@ type PortfolioPanelProps = {
 
 export function PortfolioPanel({ symbol, averageCost, shares, onLoad }: PortfolioPanelProps) {
   const qc = useQueryClient();
-  const query = useQuery({
-    queryKey: ["positions"],
-    queryFn: listPositions,
-    retry: false,
-  });
+  const auth = useAuth();
+  const query = usePositions();
 
   const saveMutation = useMutation({
     mutationFn: () => createPosition({ symbol, averageCost, shares }),
@@ -30,14 +30,17 @@ export function PortfolioPanel({ symbol, averageCost, shares, onLoad }: Portfoli
     onSuccess: () => qc.invalidateQueries({ queryKey: ["positions"] }),
   });
 
-  const dbUnavailable = query.isError;
+  const needsSignIn = auth.enabled && !auth.user;
+  const dbUnavailable = query.isError && !needsSignIn;
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
+    <section className={softSection}>
+      <div className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle>Saved Positions</CardTitle>
-          <CardDescription>MongoDB optional — requires API + database configured.</CardDescription>
+          <h2 className="text-lg font-semibold tracking-tight">Saved Positions</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Same list as in Your position — save or load from the sidebar.
+          </p>
         </div>
         <Button
           variant="outline"
@@ -47,21 +50,27 @@ export function PortfolioPanel({ symbol, averageCost, shares, onLoad }: Portfoli
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Button
-          type="button"
-          disabled={saveMutation.isPending || dbUnavailable || shares <= 0}
-          onClick={() => saveMutation.mutate()}
-        >
-          Save current position
-        </Button>
-        {dbUnavailable ? (
-          <p className="text-sm text-muted-foreground">
-            Could not load positions. Use `vercel dev` with `MONGODB_URI` for full persistence.
-          </p>
+      </div>
+      <div className="mt-4 space-y-4">
+        <PortfolioSignInHint />
+        {auth.portfolioReady ? (
+          <>
+            <Button
+              type="button"
+              disabled={saveMutation.isPending || dbUnavailable || shares <= 0}
+              onClick={() => saveMutation.mutate()}
+            >
+              Save current position
+            </Button>
+            {dbUnavailable ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Could not load positions. Use `npm run dev:api` with `MONGODB_URI` configured.
+              </p>
+            ) : null}
+          </>
         ) : null}
-        <ul className="divide-y rounded-md border">
+        {needsSignIn ? null : (
+        <ul className="divide-y divide-border border-t border-border">
           {(query.data ?? []).map((p) => (
             <li
               key={p._id}
@@ -69,11 +78,14 @@ export function PortfolioPanel({ symbol, averageCost, shares, onLoad }: Portfoli
             >
               <button
                 type="button"
-                className="text-left hover:text-primary"
+                className="flex min-w-0 flex-1 items-center gap-3 text-left hover:text-primary"
                 onClick={() => onLoad(p)}
               >
-                <span className="font-semibold">{p.symbol}</span> · {p.shares} sh @{" "}
-                {formatUsd(p.averageCost, 4)}
+                <StockLogo symbol={p.symbol} size="sm" />
+                <span>
+                  <span className="font-semibold">{p.symbol}</span> · {p.shares} sh @{" "}
+                  {formatUsd(p.averageCost, 4)}
+                </span>
               </button>
               <Button
                 variant="ghost"
@@ -88,7 +100,8 @@ export function PortfolioPanel({ symbol, averageCost, shares, onLoad }: Portfoli
             <li className="p-3 text-sm text-muted-foreground">No saved positions yet.</li>
           ) : null}
         </ul>
-      </CardContent>
-    </Card>
+        )}
+      </div>
+    </section>
   );
 }

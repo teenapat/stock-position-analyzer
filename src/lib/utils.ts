@@ -32,3 +32,9 @@ export function pnlClass(value: number) {
   if (value < 0) return "text-loss";
   return "text-muted-foreground";
 }
+
+/** Section shell — Soft Split: spacing + headings, not bordered cards */
+export const softSection = "soft-section";
+export const surfacePanel = softSection;
+/** @deprecated use softSection */
+export const glassPanel = softSection;

@@ -1,19 +1,22 @@
 # Stock Position Analyzer
 
-Full-stack personal stock position analyzer: Finnhub quotes, Frankfurter USD/THB reference rates, pure financial calculations, optional MongoDB persistence.
+Full-stack personal stock position analyzer: Finnhub quotes, Polygon OHLC charts, Frankfurter USD/THB reference rates, pure financial calculations, optional MongoDB persistence.
 
 ## Requirements
 
 - Node.js 20+
-- [Finnhub](https://finnhub.io/) API key (server-side only)
-- MongoDB Atlas (optional for saved positions)
+- [Finnhub](https://finnhub.io/) API key for quotes (server-side only)
+- [Polygon](https://polygon.io/) API key for chart aggregates (server-side only)
+- MongoDB Atlas (optional; required for saved portfolio per Google account)
+- Google OAuth env vars (optional; when set, portfolio is private per user)
 
 ## Setup
 
 ```bash
 npm install
 cp .env.example .env
-# Edit .env — FINNHUB_API_KEY, MONGODB_URI (optional)
+# Edit .env — FINNHUB_API_KEY, POLYGON_API_KEY, MONGODB_URI (for save)
+# Optional portfolio auth — GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET, AUTH_BASE_URL
 ```
 
 ## Development
@@ -24,13 +27,25 @@ cp .env.example .env
 npm run dev
 ```
 
-**Frontend + serverless API** (recommended):
+**Frontend + API (recommended on Windows):**
+
+Terminal 1:
 
 ```bash
-npx vercel dev
+npm run dev:api
 ```
 
-Vite proxies `/api` to port 3000 when using `npm run dev` with `vercel dev` listening on 3000, or use `vercel dev` alone (serves both).
+Terminal 2:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173 — Vite proxies `/api` to port 3000.
+
+`npm run dev:api` uses `scripts/local-api-server.ts` (no Vercel CLI). On Windows, `vercel dev` may fail with `EPERM` symlink errors unless [Developer Mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development) is enabled. Use `npm run dev:api:vercel` instead if you prefer the Vercel CLI.
+
+After changing API code, restart `npm run dev:api` so handlers reload (the local server does not hot-reload TypeScript routes).
 
 Use manual price/FX override in the UI when API is offline.
 
@@ -39,6 +54,7 @@ Use manual price/FX override in the UI when API is offline.
 | Command        | Description        |
 |----------------|--------------------|
 | `npm run dev`  | Vite dev server    |
+| `npm run dev:api` | Local API on port 3000 (Windows-friendly) |
 | `npm run build`| Production build   |
 | `npm test`     | Vitest unit/integration |
 | `npm run lint` | ESLint             |
@@ -46,19 +62,44 @@ Use manual price/FX override in the UI when API is offline.
 
 ## Environment variables
 
-See `.env.example`. Never expose `FINNHUB_API_KEY` or `MONGODB_URI` to the client.
+See `.env.example`. Never expose `FINNHUB_API_KEY`, `POLYGON_API_KEY`, or `MONGODB_URI` to the client.
+
+Market/FX responses still use in-memory cache (`CACHE_TTL_*`). MongoDB `marketDataSnapshots` / `exchangeRateSnapshots` are written only on fresh provider fetches and at most once per `SNAPSHOT_MARKET_MIN_SECONDS` (default 15m) or `SNAPSHOT_FX_MIN_SECONDS` (default 6h) per symbol or pair.
 
 ## Deploy (Vercel)
 
 1. Push to GitHub.
-2. Import project in Vercel.
-3. Set environment variables in Vercel project settings.
-4. Deploy — API routes live under `/api/*`.
+2. [Vercel](https://vercel.com/) → **Add New Project** → import the repo (framework: Vite).
+3. **Environment variables** (Production): `FINNHUB_API_KEY`, `POLYGON_API_KEY`, `MONGODB_URI`, and for private portfolio:
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET` (16+ random chars)
+   - `AUTH_BASE_URL=https://<your-project>.vercel.app`
+   - `AUTH_ALLOWED_EMAILS=your@gmail.com` (recommended)
+4. Deploy. API routes are under `/api/*`; the SPA is served from `dist`.
+
+### Google OAuth (portfolio only)
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → **Credentials** → OAuth client → **Web application**.
+2. **Authorized JavaScript origins:** `https://<your-project>.vercel.app` (and `http://localhost:5173` for local).
+3. **Authorized redirect URIs:** `https://<your-project>.vercel.app/api/auth/callback` (and `http://localhost:5173/api/auth/callback`).
+4. Copy Client ID / Secret into Vercel env. Without `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `AUTH_SECRET`, portfolio APIs stay in **legacy** mode (shared list, no `userId` on documents).
+
+Quotes, charts, logo search, and calculators stay public. When auth is configured, `GET/POST/PUT/DELETE /api/positions*` require a signed-in Google session (`spa_session` cookie). Saved rows in MongoDB include `userId` = Google `sub` (one portfolio per account).
 
 ## Architecture
 
-- `src/calculations` — pure financial logic (shared conceptually with API routes)
-- `api/` — Vercel serverless handlers
-- `src/` — React dashboard
+- `src/calculations` — pure financial logic (shared with API calculation routes)
+- `api/` — Vercel serverless handlers (+ `api/auth/*`, `api/lib/auth.ts`, `api/lib/position-scope.ts`)
+- `scripts/local-api-server.ts` — dev API router mirroring `/api/*`
+- `src/` — React dashboard (Impeccable Soft Split layout)
 
 See [spec.md](./spec.md) for full specification.
+
+## Design (Impeccable)
+
+UI follows [Impeccable](https://impeccable.style/) **operate** patterns — see [DESIGN.md](./DESIGN.md) and [PRODUCT.md](./PRODUCT.md).
+
+Optional: install Impeccable checks in your agent:
+
+```bash
+npx impeccable install
+```

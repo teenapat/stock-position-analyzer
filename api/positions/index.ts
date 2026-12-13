@@ -1,8 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { savePositionSchema } from "../../src/schemas/position.js";
 import { apiError, apiSuccess } from "../../src/types/api.js";
+import { requirePortfolioUser } from "../lib/auth.js";
 import { withApiHandler } from "../lib/handler.js";
 import { getDb } from "../lib/mongodb.js";
+import { positionOwnerFilter, withUserId } from "../lib/position-scope.js";
 import { parseBody } from "../lib/validation.js";
 
 type PositionDoc = {
@@ -26,16 +28,21 @@ function mapPosition(doc: PositionDoc) {
 }
 
 async function handler(req: VercelRequest, res: VercelResponse) {
+  const user = await requirePortfolioUser(req, res);
+  if (user === null) return;
+
   const database = await getDb();
   if (!database) {
     res.status(503).json(apiError("DB_UNAVAILABLE", "Database is not configured"));
     return;
   }
 
+  const ownerFilter = positionOwnerFilter(user);
+
   if (req.method === "GET") {
     const positions = await database
       .collection("positions")
-      .find()
+      .find(ownerFilter)
       .sort({ updatedAt: -1 })
       .limit(100)
       .toArray();
@@ -51,19 +58,44 @@ async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(400).json(apiError("VALIDATION", "Invalid position data"));
       return;
     }
+    const symbol = parsed.data.symbol.toUpperCase();
     const now = new Date();
-    const result = await database.collection("positions").insertOne({
-      ...parsed.data,
-      symbol: parsed.data.symbol.toUpperCase(),
-      createdAt: now,
-      updatedAt: now,
-    });
-    const inserted = await database.collection("positions").findOne({ _id: result.insertedId });
-    if (!inserted) {
-      res.status(500).json(apiError("INTERNAL", "Failed to create position"));
-      return;
+    const filter = { ...ownerFilter, symbol };
+    try {
+      const doc = await database.collection("positions").findOneAndUpdate(
+        filter,
+        {
+          $set: {
+            averageCost: parsed.data.averageCost,
+            shares: parsed.data.shares,
+            updatedAt: now,
+          },
+          // userId only on insert — same path in $set + $setOnInsert makes Mongo throw
+          $setOnInsert: withUserId(user, {
+            symbol,
+            createdAt: now,
+          }),
+        },
+        { upsert: true, returnDocument: "after" },
+      );
+      if (!doc) {
+        res.status(500).json(apiError("INTERNAL", "Failed to save position"));
+        return;
+      }
+      res.status(200).json(apiSuccess(mapPosition(doc as unknown as PositionDoc)));
+    } catch (e) {
+      const code = e && typeof e === "object" && "code" in e ? Number(e.code) : 0;
+      if (code === 11000) {
+        res.status(409).json(
+          apiError(
+            "DUPLICATE_SYMBOL",
+            "This symbol conflicts with an older saved row — remove duplicate index on symbol-only in Mongo or delete the legacy row",
+          ),
+        );
+        return;
+      }
+      throw e;
     }
-    res.status(201).json(apiSuccess(mapPosition(inserted as unknown as PositionDoc)));
     return;
   }
 

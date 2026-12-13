@@ -2,9 +2,9 @@ import { useState } from "react";
 import { computePositionSize } from "@/calculations/position-size";
 import { computeRiskReward } from "@/calculations/risk-reward";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { softSection } from "@/lib/utils";
 
 export function RiskPanel() {
   const [capital, setCapital] = useState("10000");
@@ -42,17 +42,15 @@ export function RiskPanel() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Position Size & Risk / Reward</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+    <section className={softSection}>
+      <h2 className="text-lg font-semibold tracking-tight">Position Size & Risk / Reward</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label="Investment capital (USD)" value={capital} onChange={setCapital} />
         <Field label="Risk %" value={riskPct} onChange={setRiskPct} />
         <Field label="Entry price" value={entry} onChange={setEntry} />
         <Field label="Stop loss" value={stop} onChange={setStop} />
         <Field label="Target price" value={target} onChange={setTarget} />
-        <div className="sm:col-span-2 space-y-2">
+        <div className="space-y-2 sm:col-span-2">
           <Button type="button" onClick={run}>
             Calculate
           </Button>
@@ -60,8 +58,8 @@ export function RiskPanel() {
           {sizeResult ? <p className="text-sm">{sizeResult}</p> : null}
           {rrResult ? <p className="text-sm">{rrResult}</p> : null}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 

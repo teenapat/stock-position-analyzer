@@ -1,18 +1,20 @@
 import path from "node:path";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { defineConfig, mergeConfig } from "vitest/config";
+import viteConfig from "./vite.config";
 
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: "node",
-    environmentMatchGlobs: [["tests/frontend/**", "jsdom"]],
-    setupFiles: ["./tests/setup.ts"],
-    include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: "node",
+      environmentMatchGlobs: [["tests/frontend/**", "jsdom"]],
+      setupFiles: ["./tests/setup.ts"],
+      include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
     },
-  },
-});
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
+    },
+  }),
+);

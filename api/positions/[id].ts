@@ -1,11 +1,16 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { savePositionSchema } from "../../src/schemas/position.js";
 import { apiError, apiSuccess } from "../../src/types/api.js";
+import { requirePortfolioUser } from "../lib/auth.js";
 import { withApiHandler } from "../lib/handler.js";
 import { getDb, toObjectId } from "../lib/mongodb.js";
+import { positionOwnerFilter, withUserId } from "../lib/position-scope.js";
 import { parseBody } from "../lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
+  const user = await requirePortfolioUser(req, res);
+  if (user === null) return;
+
   const id = typeof req.query.id === "string" ? req.query.id : undefined;
   if (!id) {
     res.status(400).json(apiError("VALIDATION", "Missing position id"));
@@ -25,6 +30,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const collection = database.collection("positions");
+  const ownerFilter = positionOwnerFilter(user);
 
   if (req.method === "PUT") {
     const parsed = parseBody(savePositionSchema, req.body);
@@ -33,13 +39,13 @@ async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
     const result = await collection.findOneAndUpdate(
-      { _id: objectId },
+      { _id: objectId, ...ownerFilter },
       {
-        $set: {
+        $set: withUserId(user, {
           ...parsed.data,
           symbol: parsed.data.symbol.toUpperCase(),
           updatedAt: new Date(),
-        },
+        }),
       },
       { returnDocument: "after" },
     );
@@ -62,7 +68,7 @@ async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === "DELETE") {
-    const result = await collection.deleteOne({ _id: objectId });
+    const result = await collection.deleteOne({ _id: objectId, ...ownerFilter });
     if (result.deletedCount === 0) {
       res.status(404).json(apiError("NOT_FOUND", "Position not found"));
       return;

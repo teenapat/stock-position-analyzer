@@ -88,6 +88,18 @@ Backend requirements:
 - Display quote source and timestamp.
 - Do not fabricate market data.
 
+### Historical / Chart Data API
+
+Provider: Polygon (Massive)
+
+https://polygon.io/
+
+Backend requirements:
+- API key in server environment variables (`POLYGON_API_KEY`).
+- Aggregates for dashboard price chart (`GET /api/market-data/candles`).
+- Free tier may limit intraday resolution; fall back to daily bars when needed.
+- Chart data is reference-only; primary live quote remains Finnhub unless user overrides.
+
 ### Exchange Rate API
 
 Provider: Frankfurter
@@ -139,8 +151,17 @@ stock-position-analyzer/
 │   └── App.tsx
 │
 ├── api/
+│   ├── auth/
+│   │   ├── google.ts
+│   │   ├── callback.ts
+│   │   ├── me.ts
+│   │   └── logout.ts
 │   ├── market-data/
-│   │   └── quote.ts
+│   │   ├── quote.ts
+│   │   ├── fx.ts
+│   │   ├── candles.ts
+│   │   ├── symbol-search.ts
+│   │   └── logo.ts
 │   ├── positions/
 │   │   ├── index.ts
 │   │   └── [id].ts
@@ -152,8 +173,15 @@ stock-position-analyzer/
 │   └── lib/
 │       ├── mongodb.ts
 │       ├── market-provider.ts
+│       ├── polygon-provider.ts
+│       ├── auth.ts
+│       ├── position-scope.ts
+│       ├── snapshot-persist.ts
 │       ├── validation.ts
 │       └── security.ts
+│
+├── scripts/
+│   └── local-api-server.ts
 │
 ├── tests/
 │   ├── unit/
@@ -441,21 +469,51 @@ Fetch stock price from Finnhub.
 
 Fetch USD/THB exchange rate.
 
+## GET /api/market-data/candles?symbol=&range=
+
+Fetch OHLC aggregates (Polygon) for dashboard chart.
+
+## GET /api/market-data/symbol-search?q=
+
+Symbol lookup for position picker.
+
+## GET /api/market-data/logo?symbol=
+
+Issuer logo URL proxy/cache helper.
+
+## GET /api/auth/google
+
+Redirect to Google OAuth.
+
+## GET /api/auth/callback
+
+OAuth callback; set `spa_session` HttpOnly cookie (JWT signed with `AUTH_SECRET`).
+
+## GET /api/auth/me
+
+Current session user (email, name) or 401.
+
+## POST /api/auth/logout
+
+Clear session cookie.
+
 ## GET /api/positions
 
-Retrieve saved positions.
+Retrieve saved positions for the authenticated user (or all positions in legacy mode when Google auth env is unset).
 
 ## POST /api/positions
 
-Create a saved position.
+Upsert position by symbol for the authenticated user (`userId` = Google `sub` on insert).
 
 ## PUT /api/positions/:id
 
-Update a position.
+Update a position owned by the user.
 
 ## DELETE /api/positions/:id
 
-Delete a position.
+Delete a position owned by the user.
+
+When `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `AUTH_SECRET` are configured, all position routes require a valid session. Optional `AUTH_ALLOWED_EMAILS` restricts sign-in. `AUTH_BASE_URL` must match the browser origin for OAuth redirect (use `http://localhost:5173` behind Vite proxy locally).
 
 ## POST /api/calculations/targets
 
@@ -501,8 +559,16 @@ interface Position {
   shares: number;
   createdAt: Date;
   updatedAt: Date;
+  /** Present when Google auth is enabled; Google `sub` */
+  userId?: string;
 }
 ```
+
+Indexes:
+- `symbol` (non-unique; legacy)
+- `{ userId: 1, symbol: 1 }` unique partial filter where `userId` is a string
+
+Upsert rule: on `POST /api/positions`, `userId` must appear only in `$setOnInsert`, not in `$set`, to avoid MongoDB update conflicts.
 
 ## Collection: marketDataSnapshots
 

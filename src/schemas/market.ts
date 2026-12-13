@@ -10,3 +10,10 @@ export const symbolSchema = z
 export const quoteQuerySchema = z.object({
   symbol: symbolSchema.default("NVDA"),
 });
+
+export const chartRangeSchema = z.enum(["1D", "1W", "1M", "3M"]);
+
+export const candlesQuerySchema = z.object({
+  symbol: symbolSchema.default("NVDA"),
+  range: chartRangeSchema.default("1M"),
+});

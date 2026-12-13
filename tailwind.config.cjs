@@ -42,6 +42,12 @@ module.exports = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        sans: ["Inter Variable", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        glow: "0 0 60px -15px hsl(214 95% 62% / 0.35)",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

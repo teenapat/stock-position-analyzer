@@ -21,6 +21,12 @@ export async function getDb(): Promise<Db | null> {
   await client.connect();
   db = client.db(getDbName());
   await db.collection("positions").createIndex({ symbol: 1 });
+  await db
+    .collection("positions")
+    .createIndex(
+      { userId: 1, symbol: 1 },
+      { unique: true, partialFilterExpression: { userId: { $type: "string" } } },
+    );
   await db.collection("marketDataSnapshots").createIndex({ symbol: 1, retrievedAt: -1 });
   await db.collection("exchangeRateSnapshots").createIndex({ retrievedAt: -1 });
   return db;

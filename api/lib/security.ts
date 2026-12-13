@@ -34,10 +34,12 @@ export function applyRateLimit(
 
 const FINNHUB_HOST = "finnhub.io";
 const FRANKFURTER_HOST = "api.frankfurter.dev";
+const POLYGON_HOST = "api.polygon.io";
 
 export function assertAllowedOutboundUrl(url: URL) {
   const host = url.hostname.toLowerCase();
   if (host === FINNHUB_HOST || host.endsWith(`.${FINNHUB_HOST}`)) return;
   if (host === FRANKFURTER_HOST) return;
+  if (host === POLYGON_HOST || host.endsWith(`.${POLYGON_HOST}`)) return;
   throw new Error("Outbound request blocked");
 }

@@ -3,6 +3,7 @@ import { apiError, apiSuccess } from "../../src/types/api.js";
 import { withApiHandler } from "../lib/handler.js";
 import { fetchUsdThbRate } from "../lib/market-provider.js";
 import { getDb, isMongoConfigured } from "../lib/mongodb.js";
+import { persistExchangeRateSnapshot } from "../lib/snapshot-persist.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {
@@ -23,15 +24,20 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     };
 
     if (isMongoConfigured()) {
-      const database = await getDb();
-      await database?.collection("exchangeRateSnapshots").insertOne({
-        baseCurrency: "USD",
-        quoteCurrency: "THB",
-        rate: data.rate,
-        source: data.source,
-        dataTimestamp: new Date(data.dataTimestamp),
-        retrievedAt: new Date(data.retrievedAt),
-      });
+      try {
+        const database = await getDb();
+        if (database) {
+          await persistExchangeRateSnapshot(database, {
+            fromCache: fx.fromCache,
+            rate: data.rate,
+            source: data.source,
+            dataTimestamp: data.dataTimestamp,
+            retrievedAt: data.retrievedAt,
+          });
+        }
+      } catch {
+        // FX response is still valid if snapshot persistence fails
+      }
     }
 
     res.status(200).json(apiSuccess(data));

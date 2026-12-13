@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { newAverageCost } from "@/calculations/dca";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatUsd } from "@/lib/utils";
+import { formatUsd, softSection } from "@/lib/utils";
 
 type DcaPanelProps = {
   defaultOldCost: number;
@@ -30,16 +29,14 @@ export function DcaPanel({ defaultOldCost, defaultOldShares }: DcaPanelProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>DCA — New Average Cost</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+    <section className={softSection}>
+      <h2 className="text-lg font-semibold tracking-tight">DCA — New Average Cost</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Field label="Old avg cost" value={oldAverageCost} onChange={setOldAverageCost} />
         <Field label="Old shares" value={oldShares} onChange={setOldShares} />
         <Field label="New purchase price" value={newPrice} onChange={setNewPrice} />
         <Field label="New shares" value={newShares} onChange={setNewShares} />
-        <div className="sm:col-span-2 flex items-center gap-4">
+        <div className="flex items-center gap-4 sm:col-span-2">
           <Button type="button" onClick={calculate}>
             Calculate
           </Button>
@@ -50,8 +47,8 @@ export function DcaPanel({ defaultOldCost, defaultOldShares }: DcaPanelProps) {
             </p>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 

@@ -4,6 +4,7 @@ import { apiError, apiSuccess } from "../../src/types/api.js";
 import { withApiHandler } from "../lib/handler.js";
 import { fetchStockQuote } from "../lib/market-provider.js";
 import { getDb, isMongoConfigured } from "../lib/mongodb.js";
+import { persistMarketDataSnapshot } from "../lib/snapshot-persist.js";
 import { parseQuery } from "../lib/validation.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
@@ -32,15 +33,21 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     };
 
     if (isMongoConfigured()) {
-      const database = await getDb();
-      await database?.collection("marketDataSnapshots").insertOne({
-        symbol: data.symbol,
-        price: data.price,
-        currency: "USD",
-        source: data.source,
-        dataTimestamp: new Date(data.dataTimestamp),
-        retrievedAt: new Date(data.retrievedAt),
-      });
+      try {
+        const database = await getDb();
+        if (database) {
+          await persistMarketDataSnapshot(database, {
+            fromCache: quote.fromCache,
+            symbol: data.symbol,
+            price: data.price,
+            source: data.source,
+            dataTimestamp: data.dataTimestamp,
+            retrievedAt: data.retrievedAt,
+          });
+        }
+      } catch {
+        // Quote is still valid if snapshot persistence fails
+      }
     }
 
     res.status(200).json(apiSuccess(data));
@@ -52,6 +59,26 @@ async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (message === "FINNHUB_API_KEY is not configured") {
       res.status(503).json(apiError("CONFIG", "Market data is not configured"));
+      return;
+    }
+    if (message === "INVALID_API_KEY") {
+      res
+        .status(502)
+        .json(
+          apiError(
+            "INVALID_API_KEY",
+            "Finnhub rejected the API key. Update FINNHUB_API_KEY in .env",
+          ),
+        );
+      return;
+    }
+    if (message === "INVALID_QUOTE") {
+      res.status(502).json(
+        apiError(
+          "INVALID_QUOTE",
+          "No valid live price for this symbol (market closed or unknown ticker)",
+        ),
+      );
       return;
     }
     res.status(502).json(apiError("PROVIDER_ERROR", "Unable to fetch stock quote"));

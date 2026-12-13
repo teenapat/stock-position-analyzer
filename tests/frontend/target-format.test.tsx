@@ -12,7 +12,7 @@ describe("TargetSimulator", () => {
         usdThb={35}
       />,
     );
-    expect(screen.getByText(/Target Price Simulator/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Profit Target:/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Profit targets/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/% target/i).length).toBeGreaterThan(0);
   });
 });

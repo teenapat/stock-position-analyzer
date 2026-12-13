@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { symbolSchema } from "./market";
+import { symbolSchema } from "./market.js";
 
 const positiveNumber = z.coerce.number().finite().positive();
 const nonNegativeShares = z.coerce.number().finite().nonnegative();

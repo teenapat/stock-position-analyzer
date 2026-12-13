@@ -3,8 +3,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install",
+  "functions": {
+    "api/gateway.ts": {
+      "includeFiles": "server/routes/**"
+    }
+  },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/gateway" },
+    { "source": "/api/(.*)", "destination": "/api/gateway?path=$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

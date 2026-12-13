@@ -109,6 +109,13 @@ export async function dispatchApi(
   });
   req.query = { ...req.query, ...query };
 
-  const handlerModule = await matched.load();
+  let handlerModule: { default: (req: VercelRequest, res: VercelResponse) => Promise<void> };
+  try {
+    handlerModule = await matched.load();
+  } catch (err) {
+    console.error("[api] route load failed", pathname, err);
+    res.status(500).json(apiError("INTERNAL", "Failed to load route handler"));
+    return;
+  }
   await handlerModule.default(req, res);
 }

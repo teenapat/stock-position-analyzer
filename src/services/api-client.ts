@@ -18,7 +18,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  const json = (await res.json()) as ApiResponse<T>;
+  let json: ApiResponse<T>;
+  try {
+    json = (await res.json()) as ApiResponse<T>;
+  } catch {
+    throw new ApiRequestError(
+      "INTERNAL",
+      res.ok ? "Invalid API response" : `Request failed (${res.status})`,
+    );
+  }
   if (!json.success) {
     throw new ApiRequestError(json.error.code, json.error.message);
   }

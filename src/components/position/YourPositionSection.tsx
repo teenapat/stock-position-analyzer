@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { usePositions } from "@/hooks/use-positions";
-import { createPosition } from "@/services/api-client";
+import { ApiRequestError, createPosition } from "@/services/api-client";
 import { PortfolioSignInHint } from "@/components/auth/PortfolioAuthGate";
 import { softSection } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -30,7 +30,12 @@ export function YourPositionSection({ form, symbol }: YourPositionSectionProps) 
   const auth = useAuth();
   const positionsQuery = usePositions();
   const needsSignIn = auth.enabled && !auth.user;
-  const dbUnavailable = positionsQuery.isError && !needsSignIn;
+  const positionsLoadError =
+    positionsQuery.isError && !needsSignIn
+      ? positionsQuery.error instanceof ApiRequestError
+        ? positionsQuery.error.message
+        : "Could not load portfolio"
+      : null;
 
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -93,7 +98,7 @@ export function YourPositionSection({ form, symbol }: YourPositionSectionProps) 
             <Button
               type="button"
               className="h-11"
-              disabled={saveMutation.isPending || dbUnavailable || shares <= 0 || !symbol}
+              disabled={saveMutation.isPending || !!positionsLoadError || shares <= 0 || !symbol}
               onClick={() => saveMutation.mutate()}
             >
               {saveMutation.isPending ? "Saving…" : "Save to portfolio"}
@@ -104,10 +109,8 @@ export function YourPositionSection({ form, symbol }: YourPositionSectionProps) 
             {saveMutation.isError ? (
               <p className="text-sm text-loss">{saveMutation.error.message}</p>
             ) : null}
-            {dbUnavailable ? (
-              <p className="text-sm text-muted-foreground">
-                MongoDB not available — run API with MONGODB_URI
-              </p>
+            {positionsLoadError ? (
+              <p className="text-sm text-muted-foreground">{positionsLoadError}</p>
             ) : null}
           </div>
         ) : null}
